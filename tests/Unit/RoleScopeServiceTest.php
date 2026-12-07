@@ -5,7 +5,7 @@ use App\Repositories\Contracts\RoleScopeRepositoryInterface;
 use App\Services\Shared\RoleScopeService;
 use Mockery\MockInterface;
 
-function makeRoleUser(string $jabatan, string $type = ''): User
+function makeRoleUser(string $jabatan, string $type = '', string $code = ''): User
 {
     $user = new User;
     $user->forceFill([
@@ -16,7 +16,7 @@ function makeRoleUser(string $jabatan, string $type = ''): User
     $user->setRelation('jabatan', (object) [
         'name_jabatan' => $jabatan,
         'type_jabatan' => $type,
-        'code_jabatan' => '',
+        'code_jabatan' => $code,
     ]);
     $user->setRelation('kerjasama', (object) ['client_id' => 13]);
 
@@ -61,17 +61,32 @@ it('resolves area scope as cleaning service and leader for own client', function
     expect($service->allowedUserIds(makeRoleUser('SUPERVISOR AREA', 'CLEANING SERVICE')))->toBe([201]);
 });
 
-it('resolves wilayah scope by client region', function () {
+it('resolves wilayah scope by client region and cleaning types', function () {
     $repository = Mockery::mock(RoleScopeRepositoryInterface::class, function (MockInterface $mock) {
         $mock->shouldReceive('getClientIdsByRegion')->once()->with(13)->andReturn([13, 14]);
-        $mock->shouldReceive('getUserIdsByClientIds')->once()->with([14])->andReturn([301, 302]);
+        $mock->shouldReceive('getJabatanIdsByTypes')->once()->with(['CLEANING SERVICE', 'LEADER'])->andReturn([9, 10]);
+        $mock->shouldReceive('getUserIdsByJabatanAndClient')->once()->with([9, 10], 14)->andReturn([301, 302]);
     });
 
     $service = new RoleScopeService($repository);
-    $user = makeRoleUser('SUPERVISOR WILAYAH CLEANING SERVICE', 'CLEANING SERVICE');
+    $user = makeRoleUser('SUPERVISOR WILAYAH CLEANING SERVICE', 'SPV-W', 'SPV-W');
 
     expect($service->allowedClientIds($user))->toBe([13, 14])
         ->and($service->allowedUserIds($user, 14, [13, 14]))->toBe([301, 302]);
+});
+
+it('keeps supervisor pusat security restricted to security despite SPV-W', function () {
+    $repository = Mockery::mock(RoleScopeRepositoryInterface::class, function (MockInterface $mock) {
+        $mock->shouldReceive('getAllClientIds')->once()->andReturn([13, 14]);
+        $mock->shouldReceive('getJabatanIdsByTypes')->once()->with(['SECURITY'])->andReturn([8]);
+        $mock->shouldReceive('getUserIdsByJabatanAndClient')->once()->with([8], 14)->andReturn([501]);
+    });
+
+    $service = new RoleScopeService($repository);
+    $user = makeRoleUser('SUPERVISOR PUSAT SECURITY', 'SPV-W', 'SPV-W');
+
+    expect($service->allowedClientIds($user))->toBe([13, 14])
+        ->and($service->allowedUserIds($user, 14, [13, 14]))->toBe([501]);
 });
 
 it('resolves supervisor pusat to cleaning service and leader across all clients', function () {

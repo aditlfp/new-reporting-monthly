@@ -71,10 +71,6 @@ class RoleScopeService
             return [];
         }
 
-        if (Str::contains($this->roleText($user), ['SUPERVISOR WILAYAH', 'SPV WILAYAH', 'SPV-W'])) {
-            return $this->repository->getUserIdsByClientIds([$targetClientId]);
-        }
-
         $types = $this->allowedTypesForUser($user);
         $jabatanIds = $this->repository->getJabatanIdsByTypes($types);
 
