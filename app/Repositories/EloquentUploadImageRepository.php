@@ -79,7 +79,7 @@ class EloquentUploadImageRepository implements UploadImageRepositoryInterface
         return $uploadImage;
     }
 
-    public function paginateAdminUploads(array $filters, int $perPage = 20): LengthAwarePaginator
+    public function paginateAdminUploads(array $filters, int $perPage = 50): LengthAwarePaginator
     {
         $hasActiveFilter = !empty($filters['mitra'])
             || !empty($filters['user'])
@@ -122,7 +122,7 @@ class EloquentUploadImageRepository implements UploadImageRepositoryInterface
                 }
             }
 
-            $perPage = 150;
+            $perPage = 300;
 
             return $query
                 ->latest()
