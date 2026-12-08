@@ -24,14 +24,19 @@
                                         <label for="mitraFilter" class="min-h-0 px-0 py-1 label">
                                             <span class="text-xs font-medium label-text">Mitra</span>
                                         </label>
-                                        <select name="mitraFilter" id="mitraFilter"
-                                            class="w-full rounded-md select select-bordered select-sm">
-                                            <option selected value="">Semua Mitra</option>
-                                            @foreach ($client as $cl)
-                                                <option value="{{ $cl->id }}">{{ ucwords(strtolower($cl->name)) }}
-                                                </option>
-                                            @endforeach
-                                        </select>
+                                        <div class="relative">
+                                            <input type="text" id="mitraSearch" autocomplete="off"
+                                                placeholder="Semua Mitra"
+                                                class="w-full rounded-md input input-bordered input-sm">
+                                            <select name="mitraFilter" id="mitraFilter" class="hidden">
+                                                <option selected value="">Semua Mitra</option>
+                                                @foreach ($client as $cl)
+                                                    <option value="{{ $cl->id }}">{{ ucwords(strtolower($cl->name)) }}</option>
+                                                @endforeach
+                                            </select>
+                                            <div id="mitraSuggestions"
+                                                class="absolute z-20 hidden w-full mt-1 overflow-y-auto bg-white border rounded-md shadow-lg max-h-60 border-slate-200"></div>
+                                        </div>
                                     </div>
                                     <div id="filterUserContainer" class="w-full form-control sm:w-52 lg:w-56">
                                         <label for="userFilter" class="min-h-0 px-0 py-1 label">
@@ -97,7 +102,10 @@
 
                             <!-- Selection Controls -->
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                <p id="selectionSummary" class="text-xs text-slate-500 md:text-sm">Belum ada data dipilih.</p>
+                                <p id="selectionSummary"
+                                    class="fixed bottom-16 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap px-4 py-2 text-xs font-semibold text-blue-900 border-2 border-blue-300 rounded-full shadow-xl bg-blue-100 md:text-sm">
+                                    Belum ada data dipilih.
+                                </p>
                                 <div class="flex flex-wrap gap-2">
                                     <button id="selectAll"
                                         class="border-0 rounded-md btn btn-xs md:btn-sm bg-blue-500/20 hover:bg-blue-600 hover:text-white">
@@ -828,6 +836,48 @@
 
                 // Setup filter controls
                 function setupFilterControls() {
+                    const $mitraSearch = $('#mitraSearch');
+                    const $mitraSuggestions = $('#mitraSuggestions');
+
+                    function renderMitraSuggestions(query = '') {
+                        const normalizedQuery = query.trim().toLowerCase();
+                        const matches = $('#mitraFilter option').filter(function() {
+                            return !$(this).val() || $(this).text().toLowerCase().includes(normalizedQuery);
+                        });
+
+                        $mitraSuggestions.html(matches.map(function() {
+                            const value = $(this).val();
+                            const label = $(this).text();
+                            const escapedLabel = $('<div>').text(label).html();
+                            const highlightedLabel = normalizedQuery
+                                ? escapedLabel.replace(
+                                    new RegExp(normalizedQuery.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&'), 'gi'),
+                                    '<span class="px-0.5 rounded bg-blue-100 text-blue-700">$&</span>'
+                                )
+                                : escapedLabel;
+
+                            return `<button type="button" class="block w-full px-3 py-2 text-sm text-left hover:bg-blue-50" data-value="${value}">${highlightedLabel}</button>`;
+                        }).get().join('') || '<div class="px-3 py-2 text-sm text-slate-500">Mitra tidak ditemukan</div>');
+                        $mitraSuggestions.removeClass('hidden');
+                    }
+
+                    $mitraSearch.on('focus input', function() {
+                        renderMitraSuggestions(this.value);
+                    });
+
+                    $mitraSuggestions.on('click', 'button', function() {
+                        const value = $(this).data('value').toString();
+                        $('#mitraFilter').val(value).trigger('change');
+                        $mitraSearch.val($(this).text());
+                        $mitraSuggestions.addClass('hidden');
+                    });
+
+                    $(document).on('click', function(event) {
+                        if (!$(event.target).closest('#mitraSearch, #mitraSuggestions').length) {
+                            $mitraSuggestions.addClass('hidden');
+                        }
+                    });
+
                     // Handle mitra filter change
                     $('#mitraFilter').change(function() {
                         const mitraId = $(this).val();
@@ -881,6 +931,8 @@
                         $('#monthFilter').val('');
                         $('#yearFilter').val('');
                         $('#mitraFilter').val('');
+                        $('#mitraSearch').val('');
+                        $('#mitraSuggestions').addClass('hidden');
                         $('#userFilter').html('<option selected value="">Select Mitra First</option>');
                         $('#userFilter').prop('disabled', true);
                         currentMonth = '';
