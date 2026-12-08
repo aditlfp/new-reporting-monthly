@@ -1,6 +1,6 @@
 <!-- Sidebar -->
 <aside id="sidebar" style="transform: translateX(-100%)"
-    class="fixed inset-y-auto left-0 top-16 z-5 flex h-[calc(100vh-4rem)] w-64 flex-col text-sm transition-transform duration-300 ease-in-out transform bg-white border-r border-slate-100 md:top-0 md:h-auto md:translate-x-0 md:static">
+    class="fixed inset-y-auto left-0 top-16 z-5 flex h-[calc(100vh-4rem)] max-h-[calc(100vh-4rem)] w-64 flex-col text-sm transition-transform duration-300 ease-in-out transform bg-white border-r border-slate-100 md:top-0 md:h-auto md:translate-x-0 md:static">
     <div class="p-6 border-b border-slate-100">
         <div class="flex items-center space-x-3">
             <div
