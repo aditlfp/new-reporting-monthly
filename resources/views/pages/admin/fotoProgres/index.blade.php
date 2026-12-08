@@ -775,9 +775,9 @@
                 function renderImageCell(imagePath, label) {
                     if (!imagePath) {
                         return `<img src="https://placehold.co/160x160?text=Kosong"
-                             class="object-cover w-16 h-16 opacity-50 md:h-20 md:w-20"
-                             width="80"
-                             height="80"
+                             class="object-cover w-20 h-20 opacity-50 md:h-24 md:w-24"
+                             width="96"
+                             height="96"
                              loading="lazy"
                              decoding="async"
                              alt="Kosong" />`;
@@ -786,9 +786,9 @@
                     const fullUrl = window.location.origin + '/storage/' + imagePath;
                     return `<img src="${THUMB_PLACEHOLDER}"
                              data-src="${fullUrl}"
-                             class="object-cover w-16 h-16 transition-opacity cursor-pointer md:h-20 md:min-w-20 hover:opacity-80"
-                             width="80"
-                             height="80"
+                             class="object-cover w-20 h-20 transition-opacity cursor-pointer md:h-24 md:min-w-24 hover:opacity-80"
+                             width="96"
+                             height="96"
                              loading="lazy"
                              decoding="async"
                              fetchpriority="low"
@@ -1039,6 +1039,27 @@
 
                 // Setup checkbox controls
                 function setupCheckboxControls() {
+                    let lastCheckedIndex = null;
+
+                    // Shift-click selects the range between the last checked row and the clicked row.
+                    $(document).on('click', '.row-checkbox', function(event) {
+                        const $checkboxes = $('.row-checkbox');
+                        const currentIndex = $checkboxes.index(this);
+
+                        if (event.shiftKey && lastCheckedIndex !== null) {
+                            const start = Math.min(lastCheckedIndex, currentIndex);
+                            const end = Math.max(lastCheckedIndex, currentIndex);
+                            const isChecked = $(this).prop('checked');
+
+                            $checkboxes.slice(start, end + 1).prop('checked', isChecked);
+                        }
+
+                        lastCheckedIndex = currentIndex;
+                        $('#headerCheckbox').prop('checked', $checkboxes.length > 0 &&
+                            $checkboxes.length === $checkboxes.filter(':checked').length);
+                        updateDeleteSelectedState();
+                    });
+
                     // Header checkbox
                     $('#headerCheckbox').change(function() {
                         const isChecked = $(this).prop('checked');
@@ -1060,12 +1081,7 @@
                         updateDeleteSelectedState();
                     });
 
-                    $(document).on('change', '.row-checkbox', function() {
-                        const total = $('.row-checkbox').length;
-                        const checked = $('.row-checkbox:checked').length;
-                        $('#headerCheckbox').prop('checked', total > 0 && total === checked);
-                        updateDeleteSelectedState();
-                    });
+                    // Row changes are handled by the click listener above, including shift-click ranges.
                 }
 
                 function updateDeleteSelectedState() {
