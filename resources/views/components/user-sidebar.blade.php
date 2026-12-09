@@ -1,6 +1,6 @@
 <!-- Sidebar -->
 <aside id="sidebar" style="transform: translateX(-100%)"
-    class="fixed inset-y-auto left-0 top-16 z-5 flex h-[calc(100vh-4rem)] max-h-[calc(100vh-4rem)] w-64 flex-col text-sm transition-transform duration-300 ease-in-out transform bg-white border-r border-slate-100 md:top-0 md:h-auto md:translate-x-0 md:static">
+    class="fixed bottom-0 left-0 top-16 z-5 flex h-auto max-h-none w-64 flex-col text-sm transition-transform duration-300 ease-in-out transform bg-white border-r border-slate-100 md:static md:top-0 md:h-full md:max-h-full md:translate-x-0">
     <div class="p-6 border-b border-slate-100">
         <div class="flex items-center space-x-3">
             <div
@@ -178,7 +178,7 @@
         </div>
     </nav>
 
-    <div class="p-4 border-t border-slate-100 mb-[4vh]">
+    <div class="shrink-0 border-t border-slate-100 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <form action="{{ route('logout') }}" method="POST" class="w-full m-0">
             @csrf
             <button type="submit"
