@@ -178,7 +178,7 @@
         </div>
     </nav>
 
-    <div class="p-4 border-t border-slate-100">
+    <div class="p-4 border-t border-slate-100 mb-[4vh]">
         <form action="{{ route('logout') }}" method="POST" class="w-full m-0">
             @csrf
             <button type="submit"
