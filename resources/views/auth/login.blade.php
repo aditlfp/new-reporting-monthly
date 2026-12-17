@@ -1,186 +1,149 @@
 <x-guest-layout>
-    
-    <div class="flex min-h-screen">
-        
-        <!-- Left Side - Illustration -->
-        <div class="relative items-center justify-center hidden p-12 overflow-hidden lg:flex lg:w-1/2 illustration">
-            <div class="relative z-10 max-w-lg text-center">
-                <h1 class="mb-4 text-4xl font-bold text-white">Welcome Back</h1>
-                <p class="mb-8 text-lg text-indigo-100">Sign in to your account and continue</p>
-                
-                <!-- Illustration SVG placeholder - you can replace with actual image -->
-                <div class="relative">
-                    <div class="max-w-md p-8 mx-auto bg-white/10 backdrop-blur-sm rounded-3xl">
-                        <div class="grid grid-cols-2 gap-4 mb-6">
-                            <div class="flex items-center justify-center p-6 bg-white/20 rounded-2xl">
-                                <i class="text-5xl text-white ri-mail-line"></i>
-                            </div>
-                            <div class="flex items-center justify-center p-6 bg-white/20 rounded-2xl">
-                                <i class="text-5xl text-white ri-notification-3-line"></i>
-                            </div>
-                            <div class="flex items-center justify-center p-6 bg-white/20 rounded-2xl">
-                                <i class="text-5xl text-white ri-calendar-line"></i>
-                            </div>
-                            <div class="flex items-center justify-center p-6 bg-white/20 rounded-2xl">
-                                <i class="text-5xl text-white ri-settings-3-line"></i>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-center space-x-4">
-                            <div class="flex items-center justify-center w-16 h-16 rounded-full bg-white/20">
-                                <i class="text-2xl text-white ri-user-line"></i>
-                            </div>
-                            <div class="text-left">
-                                <div class="w-24 h-3 mb-2 rounded bg-white/30"></div>
-                                <div class="w-16 h-2 rounded bg-white/20"></div>
-                            </div>
-                        </div>
+    <main class="min-h-screen bg-slate-50 lg:grid lg:grid-cols-[1.05fr_0.95fr]">
+        <section class="relative hidden overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 px-10 py-12 text-white lg:flex lg:flex-col lg:justify-between xl:px-16">
+            <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl"></div>
+            <div class="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-violet-300/20 blur-3xl"></div>
+
+            <div class="relative z-10 flex items-center gap-3">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
+                    <i class="ri-shield-check-line text-2xl" aria-hidden="true"></i>
+                </span>
+                <span class="text-xl font-bold tracking-tight">{{ config('app.name', 'SILAB') }}</span>
+            </div>
+
+            <div class="relative z-10 max-w-xl py-16">
+                <p class="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-indigo-200">Portal pelaporan</p>
+                <h1 class="text-4xl font-bold leading-tight xl:text-5xl">Kelola laporan kerja dengan lebih mudah.</h1>
+                <p class="mt-6 max-w-lg text-base leading-7 text-indigo-100 xl:text-lg">
+                    Masuk untuk melanjutkan pekerjaan, memantau laporan, dan menjaga semua data tetap terorganisir.
+                </p>
+
+                <div class="mt-10 grid max-w-md grid-cols-3 gap-3 text-center">
+                    <div class="rounded-2xl border border-white/15 bg-white/10 px-3 py-4 backdrop-blur-sm">
+                        <i class="ri-file-list-3-line text-2xl" aria-hidden="true"></i>
+                        <p class="mt-2 text-xs font-medium text-indigo-100">Laporan</p>
+                    </div>
+                    <div class="rounded-2xl border border-white/15 bg-white/10 px-3 py-4 backdrop-blur-sm">
+                        <i class="ri-bar-chart-box-line text-2xl" aria-hidden="true"></i>
+                        <p class="mt-2 text-xs font-medium text-indigo-100">Monitoring</p>
+                    </div>
+                    <div class="rounded-2xl border border-white/15 bg-white/10 px-3 py-4 backdrop-blur-sm">
+                        <i class="ri-shield-check-line text-2xl" aria-hidden="true"></i>
+                        <p class="mt-2 text-xs font-medium text-indigo-100">Terpercaya</p>
                     </div>
                 </div>
             </div>
-            
-            <!-- Decorative circles -->
-            <div class="absolute w-32 h-32 rounded-full top-10 left-10 bg-white/10 blur-2xl"></div>
-            <div class="absolute w-40 h-40 rounded-full bottom-10 right-10 bg-white/10 blur-3xl"></div>
-        </div>
 
-        <!-- Right Side - Login Form -->
-        <div class="flex items-center justify-center w-full p-8 lg:w-1/2">
+            <p class="relative z-10 text-sm text-indigo-200">Akses aman untuk kebutuhan kerja Anda.</p>
+        </section>
+
+        <section class="flex min-h-screen items-center justify-center px-5 py-8 sm:px-8 lg:px-12 xl:px-20">
             <div class="w-full max-w-md">
-                
-                <!-- Logo -->
-                <div class="mb-8">
-                    <div class="flex items-center mb-2 space-x-2">
-                        <div class="flex items-center justify-center w-10 h-10 bg-indigo-600 rounded-lg">
-                            <i class="text-xl text-white ri-lock-password-line"></i>
-                        </div>
-                        <span class="text-2xl font-bold text-gray-800">{{ config('app.name', 'SILAB') }}</span>
-                    </div>
+                <div class="mb-8 flex items-center gap-3 lg:hidden">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30">
+                        <i class="ri-shield-check-line text-xl" aria-hidden="true"></i>
+                    </span>
+                    <span class="text-xl font-bold tracking-tight text-slate-900">{{ config('app.name', 'SILAB') }}</span>
                 </div>
 
-                <!-- Form Header -->
                 <div class="mb-8">
-                    <h2 class="mb-2 text-3xl font-bold text-gray-900">Log In</h2>
-                    <p class="text-gray-600">Masukkan Akun Absensi Untuk Masuk.</p>
+                    <p class="mb-3 text-sm font-semibold uppercase tracking-wider text-indigo-600">Selamat datang kembali</p>
+                    <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Masuk ke akun Anda</h2>
+                    <p class="mt-3 text-sm leading-6 text-slate-500 sm:text-base">Gunakan akun absensi untuk melanjutkan ke portal.</p>
                 </div>
 
                 <div x-data="{ ratingModalOpen: false }" class="mb-6">
-                    <div class="rounded-xl border-[3px] border-dashed border-indigo-600/70 bg-indigo-50/70 p-3.5">
-                        <p class="flex flex-wrap items-center gap-2 text-sm text-indigo-900">
-                            <i class="text-base ri-chat-smile-2-line"></i>
-                            <span>Ingin memberikan ulasan pekerjaan?</span>
-                            <button type="button" @click="ratingModalOpen = true"
-                                class="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1 font-semibold text-indigo-600 transition hover:bg-indigo-600 hover:text-indigo-400">
-                                Klik di sini
-                                <i class="text-sm ri-arrow-right-line"></i>
-                            </button>
-                        </p>
+                    <div class="flex items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm">
+                            <i class="ri-chat-smile-2-line text-xl" aria-hidden="true"></i>
+                        </span>
+                        <p class="flex-1 text-sm leading-5 text-indigo-950">Ingin memberikan ulasan pekerjaan?</p>
+                        <button type="button" @click="ratingModalOpen = true" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-indigo-600 transition hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                            Ulasan
+                            <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                        </button>
                     </div>
 
-                    <div x-show="ratingModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                        <div class="absolute inset-0 z-0 bg-gray-900/50" @click="ratingModalOpen = false"></div>
-                        <div class="relative z-10 w-full max-w-sm rounded-2xl p-5 shadow-xl" style="background-color: #ffffff;">
-                            <button type="button" @click="ratingModalOpen = false" class="absolute right-4 top-4 text-gray-400 hover:text-gray-600">
-                                <i class="text-xl ri-close-line"></i>
+                    <div x-show="ratingModalOpen" x-cloak x-transition @keydown.escape.window="ratingModalOpen = false" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="rating-modal-title">
+                        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="ratingModalOpen = false"></div>
+                        <div class="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+                            <button type="button" @click="ratingModalOpen = false" class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="Tutup dialog">
+                                <i class="ri-close-line text-xl" aria-hidden="true"></i>
                             </button>
-                            <h3 class="mb-2 text-lg font-bold text-gray-900">Pilih Jenis Ulasan</h3>
-                            <p class="mb-5 text-sm text-gray-600">Silakan pilih mengulas sebagai apa.</p>
-                            <div class="grid gap-3 sm:grid-cols-2">
-                                <a href="{{ route('rating-pekerjaan.create', ['jenis' => 'customer']) }}"
-                                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700">
-                                    Customer
-                                    <i class="ri-arrow-right-line"></i>
+                            <h3 id="rating-modal-title" class="pr-8 text-lg font-bold text-slate-900">Pilih jenis ulasan</h3>
+                            <p class="mt-2 text-sm text-slate-500">Silakan pilih peran Anda saat memberikan ulasan.</p>
+                            <div class="mt-6 grid gap-3 sm:grid-cols-2">
+                                <a href="{{ route('rating-pekerjaan.create', ['jenis' => 'customer']) }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                    Customer <i class="ri-arrow-right-line" aria-hidden="true"></i>
                                 </a>
-                                <a href="{{ route('rating-pekerjaan.create', ['jenis' => 'kepala-jaga']) }}"
-                                    class="inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-600 px-4 py-3 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50">
-                                    Kepala Jaga
-                                    <i class="ri-arrow-right-line"></i>
+                                <a href="{{ route('rating-pekerjaan.create', ['jenis' => 'kepala-jaga']) }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 px-4 py-3 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                    Kepala Jaga <i class="ri-arrow-right-line" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Error Messages -->
                 @if ($errors->any())
-                <div class="mb-6 alert alert-error">
-                    <i class="text-xl ri-error-warning-line"></i>
-                    <div>
-                        <ul class="text-sm list-none">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
+                    <div class="mb-6 flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800" role="alert">
+                        <i class="ri-error-warning-line mt-0.5 shrink-0 text-xl" aria-hidden="true"></i>
+                        <div class="text-sm">
+                            <p class="font-semibold">Login tidak berhasil</p>
+                            <ul class="mt-1 list-disc space-y-1 pl-4">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </div>
-                </div>
                 @endif
 
-                <!-- Login Form -->
                 <form method="POST" action="{{ route('login') }}" class="space-y-5">
                     @csrf
 
-                    <!-- Username Field -->
-                    <div class="form-control">
-                        <label class="pb-2 label">
-                            <span class="font-medium text-gray-700 label-text">Masukkan Nama / Username</span>
-                        </label>
-                        <input 
-                            type="text" 
-                            name="name" 
-                            value="{{ old('name') }}"
-                            placeholder="Username" 
-                            class="input input-bordered w-full bg-white border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 @error('name') input-error @enderror" 
-                            required 
-                            autofocus
-                        />
+                    <div>
+                        <label for="name" class="mb-2 block text-sm font-semibold text-slate-700">Nama / username</label>
+                        <div class="relative">
+                            <i class="ri-user-line pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400" aria-hidden="true"></i>
+                            <input id="name" type="text" name="name" value="{{ old('name') }}" autocomplete="username" placeholder="Masukkan nama atau username" class="h-12 w-full rounded-xl border bg-white pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 @error('name') border-red-400 focus:border-red-500 focus:ring-red-500/10 @else border-slate-200 @enderror" required autofocus aria-describedby="name-error">
+                        </div>
                         @error('name')
-                            <label class="label">
-                                <span class="label-text-alt text-error">{{ $message }}</span>
-                            </label>
+                            <p id="name-error" class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Password Field -->
-                    <div class="form-control">
-                        <label class="pb-2 label">
-                            <span class="font-medium text-gray-700 label-text">Masukkan Password</span>
-                        </label>
-                        <input 
-                            type="password" 
-                            name="password" 
-                            placeholder="Password" 
-                            class="input input-bordered w-full bg-white border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 @error('password') input-error @enderror" 
-                            required
-                        />
+                    <div x-data="{ showPassword: false }">
+                        <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">Password</label>
+                        <div class="relative">
+                            <i class="ri-lock-password-line pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400" aria-hidden="true"></i>
+                            <input id="password" :type="showPassword ? 'text' : 'password'" name="password" autocomplete="current-password" placeholder="Masukkan password" class="h-12 w-full rounded-xl border bg-white pl-11 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 @error('password') border-red-400 focus:border-red-500 focus:ring-red-500/10 @else border-slate-200 @enderror" required aria-describedby="password-error">
+                            <button type="button" @click="showPassword = !showPassword" class="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'">
+                                <i :class="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'" class="text-lg" aria-hidden="true"></i>
+                            </button>
+                        </div>
                         @error('password')
-                            <label class="label">
-                                <span class="label-text-alt text-error">{{ $message }}</span>
-                            </label>
+                            <p id="password-error" class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Forgot Password Link -->
-                    <div class="text-right">
+                    <div class="flex items-center justify-between gap-4 pt-1">
+                        <label for="remember" class="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+                            <input id="remember" type="checkbox" name="remember" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            Ingat saya
+                        </label>
                         @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-700">
-                            Lupa Password ?
-                        </a>
+                            <a href="{{ route('password.request') }}" class="text-sm font-semibold text-indigo-600 transition hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Lupa password?</a>
                         @endif
                     </div>
 
-                    <!-- Login Button -->
-                    <button type="submit" class="w-full h-12 text-base font-medium text-white bg-indigo-600 border-none btn btn-primary hover:bg-indigo-700">
+                    <button type="submit" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 text-base font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:scale-[0.99]">
                         Masuk
+                        <i class="ri-arrow-right-line" aria-hidden="true"></i>
                     </button>
-
-                    <!-- Remember Me -->
-                    <div class="flex items-center justify-center pt-2">
-                        <label class="gap-2 cursor-pointer label">
-                            <input type="checkbox" name="remember" class="border-2 checkbox checkbox-primary checkbox-sm" />
-                            <span class="text-gray-600 label-text">Biarkan saya tetap masuk</span>
-                        </label>
-                    </div>
                 </form>
+
+                <p class="mt-8 text-center text-xs leading-5 text-slate-400">Dengan masuk, Anda menggunakan akun resmi untuk mengakses sistem.</p>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 </x-guest-layout>
