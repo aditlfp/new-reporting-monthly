@@ -686,13 +686,13 @@
                                 </div>
                             </td>
                             <td class="hidden px-2 py-2 md:px-3 sm:table-cell">
-                                ${renderImageCell(item.img_before, 'Before', [item.img_before, item.img_final])}
+                                ${renderImageCell(item.img_before, 'Before', [item.img_before, item.img_proccess, item.img_final])}
                             </td>
                             <td class="hidden px-2 py-2 text-center md:px-3 md:table-cell">
-                                ${renderImageCell(item.img_proccess, '-')}
+                                ${renderImageCell(item.img_proccess, 'Progress', [item.img_before, item.img_proccess, item.img_final])}
                             </td>
                             <td class="hidden px-2 py-2 text-center md:px-3 lg:table-cell">
-                                ${renderImageCell(item.img_final, 'After', [item.img_before, item.img_final])}
+                                ${renderImageCell(item.img_final, 'After', [item.img_before, item.img_proccess, item.img_final])}
                             </td>
                             <td class="hidden px-2 py-2 md:px-3 md:table-cell">
                                 <div class="max-w-[100px] md:max-w-xs truncate" title="${item.note || '-'}">
