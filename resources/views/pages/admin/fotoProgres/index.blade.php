@@ -686,13 +686,13 @@
                                 </div>
                             </td>
                             <td class="hidden px-2 py-2 md:px-3 sm:table-cell">
-                                ${renderImageCell(item.img_before, 'Before')}
+                                ${renderImageCell(item.img_before, 'Before', [item.img_before, item.img_final])}
                             </td>
                             <td class="hidden px-2 py-2 text-center md:px-3 md:table-cell">
                                 ${renderImageCell(item.img_proccess, '-')}
                             </td>
                             <td class="hidden px-2 py-2 text-center md:px-3 lg:table-cell">
-                                ${renderImageCell(item.img_final, '-')}
+                                ${renderImageCell(item.img_final, 'After', [item.img_before, item.img_final])}
                             </td>
                             <td class="hidden px-2 py-2 md:px-3 md:table-cell">
                                 <div class="max-w-[100px] md:max-w-xs truncate" title="${item.note || '-'}">
@@ -772,7 +772,7 @@
                 }
 
                 // Helper function to render image cell
-                function renderImageCell(imagePath, label) {
+                function renderImageCell(imagePath, label, navigationImages = []) {
                     if (!imagePath) {
                         return `<img src="https://placehold.co/160x160?text=Kosong"
                              class="object-cover w-20 h-20 opacity-50 md:h-24 md:w-24"
@@ -784,6 +784,9 @@
                     }
 
                     const fullUrl = window.location.origin + '/storage/' + imagePath;
+                    const previewImages = navigationImages
+                        .filter(Boolean)
+                        .map(path => window.location.origin + '/storage/' + path);
                     return `<img src="${THUMB_PLACEHOLDER}"
                              data-src="${fullUrl}"
                              class="object-cover w-20 h-20 transition-opacity cursor-pointer md:h-24 md:min-w-24 hover:opacity-80"
@@ -793,7 +796,7 @@
                              decoding="async"
                              fetchpriority="low"
                              onerror="this.onerror=null; this.src='${PLACEHOLDER_IMAGE}';"
-                             onclick="showImagePreview('${fullUrl}')" 
+                             onclick='showImagePreview(${JSON.stringify(fullUrl)}, ${JSON.stringify(previewImages)})'
                              alt="${label}" />`;
                 }
 
@@ -1593,11 +1596,12 @@
                 }
 
                 // Image preview functionality
-                window.showImagePreview = function(imageSrc) {
+                window.showImagePreview = function(imageSrc, navigationImages = [imageSrc]) {
+                    const images = navigationImages.length ? navigationImages : [imageSrc];
                     // Reset preview state
                     imagePreviewState = {
-                        images: [imageSrc],
-                        currentIndex: 0,
+                        images,
+                        currentIndex: Math.max(images.indexOf(imageSrc), 0),
                         rotation: 0,
                         zoom: 1
                     };
@@ -1643,6 +1647,8 @@
                         if (imagePreviewState.images.length > 1) {
                             imagePreviewState.currentIndex = (imagePreviewState.currentIndex - 1 +
                                 imagePreviewState.images.length) % imagePreviewState.images.length;
+                            imagePreviewState.rotation = 0;
+                            imagePreviewState.zoom = 1;
                             updatePreviewImage();
                         }
                     });
@@ -1652,6 +1658,8 @@
                         if (imagePreviewState.images.length > 1) {
                             imagePreviewState.currentIndex = (imagePreviewState.currentIndex + 1) %
                                 imagePreviewState.images.length;
+                            imagePreviewState.rotation = 0;
+                            imagePreviewState.zoom = 1;
                             updatePreviewImage();
                         }
                     });
