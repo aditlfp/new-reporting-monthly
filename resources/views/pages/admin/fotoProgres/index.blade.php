@@ -422,7 +422,7 @@
 
             <!-- Image info -->
             <div id="imageInfo" class="absolute left-0 right-0 text-xs text-center text-white md:text-sm bottom-4">
-                <span id="imageCounter"></span>
+                <span id="imageCounter"></span><span id="imageLabel" class="ml-2 font-semibold"></span>
             </div>
         </div>
     </div>
@@ -513,6 +513,7 @@
                 // Image preview state
                 let imagePreviewState = {
                     images: [],
+                    labels: [],
                     currentIndex: 0,
                     rotation: 0,
                     zoom: 1
@@ -686,13 +687,13 @@
                                 </div>
                             </td>
                             <td class="hidden px-2 py-2 md:px-3 sm:table-cell">
-                                ${renderImageCell(item.img_before, 'Before', [item.img_before, item.img_proccess, item.img_final])}
+                                ${renderImageCell(item.img_before, 'Before', [item.img_before, item.img_proccess, item.img_final], ['Before', 'Progress', 'After'])}
                             </td>
                             <td class="hidden px-2 py-2 text-center md:px-3 md:table-cell">
-                                ${renderImageCell(item.img_proccess, 'Progress', [item.img_before, item.img_proccess, item.img_final])}
+                                ${renderImageCell(item.img_proccess, 'Progress', [item.img_before, item.img_proccess, item.img_final], ['Before', 'Progress', 'After'])}
                             </td>
                             <td class="hidden px-2 py-2 text-center md:px-3 lg:table-cell">
-                                ${renderImageCell(item.img_final, 'After', [item.img_before, item.img_proccess, item.img_final])}
+                                ${renderImageCell(item.img_final, 'After', [item.img_before, item.img_proccess, item.img_final], ['Before', 'Progress', 'After'])}
                             </td>
                             <td class="hidden px-2 py-2 md:px-3 md:table-cell">
                                 <div class="max-w-[100px] md:max-w-xs truncate" title="${item.note || '-'}">
@@ -772,7 +773,7 @@
                 }
 
                 // Helper function to render image cell
-                function renderImageCell(imagePath, label, navigationImages = []) {
+                function renderImageCell(imagePath, label, navigationImages = [], navigationLabels = []) {
                     if (!imagePath) {
                         return `<img src="https://placehold.co/160x160?text=Kosong"
                              class="object-cover w-20 h-20 opacity-50 md:h-24 md:w-24"
@@ -784,9 +785,12 @@
                     }
 
                     const fullUrl = window.location.origin + '/storage/' + imagePath;
-                    const previewImages = navigationImages
-                        .filter(Boolean)
-                        .map(path => window.location.origin + '/storage/' + path);
+                    const imageIndexes = navigationImages
+                        .map((path, index) => path ? index : null)
+                        .filter(index => index !== null);
+                    const previewImages = imageIndexes
+                        .map(index => window.location.origin + '/storage/' + navigationImages[index]);
+                    const previewLabels = imageIndexes.map(index => navigationLabels[index] || 'Foto');
                     return `<img src="${THUMB_PLACEHOLDER}"
                              data-src="${fullUrl}"
                              class="object-cover w-20 h-20 transition-opacity cursor-pointer md:h-24 md:min-w-24 hover:opacity-80"
@@ -796,7 +800,7 @@
                              decoding="async"
                              fetchpriority="low"
                              onerror="this.onerror=null; this.src='${PLACEHOLDER_IMAGE}';"
-                             onclick='showImagePreview(${JSON.stringify(fullUrl)}, ${JSON.stringify(previewImages)})'
+                             onclick='showImagePreview(${JSON.stringify(fullUrl)}, ${JSON.stringify(previewImages)}, ${JSON.stringify(previewLabels)})'
                              alt="${label}" />`;
                 }
 
@@ -1596,11 +1600,12 @@
                 }
 
                 // Image preview functionality
-                window.showImagePreview = function(imageSrc, navigationImages = [imageSrc]) {
+                window.showImagePreview = function(imageSrc, navigationImages = [imageSrc], navigationLabels = ['Foto']) {
                     const images = navigationImages.length ? navigationImages : [imageSrc];
                     // Reset preview state
                     imagePreviewState = {
                         images,
+                        labels: navigationLabels.length ? navigationLabels : ['Foto'],
                         currentIndex: Math.max(images.indexOf(imageSrc), 0),
                         rotation: 0,
                         zoom: 1
@@ -1697,9 +1702,12 @@
                     if (imagePreviewState.images.length > 1) {
                         $('#imageCounter').text(
                             `${imagePreviewState.currentIndex + 1} / ${imagePreviewState.images.length}`);
+                        $('#imageLabel').text(imagePreviewState.labels[imagePreviewState.currentIndex] || 'Foto');
                         $('#imageInfo').show();
                     } else {
-                        $('#imageInfo').hide();
+                        $('#imageCounter').text('');
+                        $('#imageLabel').text(imagePreviewState.labels[imagePreviewState.currentIndex] || 'Foto');
+                        $('#imageInfo').show();
                     }
                 }
 
