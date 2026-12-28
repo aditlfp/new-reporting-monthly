@@ -47,6 +47,22 @@ class UploadImageService
         return $this->uploadImages->countUserDraftsForMonth($userId, $this->now);
     }
 
+    public function cleanupExpiredDrafts(int $userId, int $ttlDays = 30): int
+    {
+        $expiredDrafts = UploadImage::query()
+            ->where('user_id', $userId)
+            ->where('status', 0)
+            ->where('updated_at', '<', $this->now->copy()->subDays($ttlDays))
+            ->get();
+
+        foreach ($expiredDrafts as $draft) {
+            $this->storage->deleteUploadFiles($draft);
+            $this->uploadImages->deleteUpload($draft);
+        }
+
+        return $expiredDrafts->count();
+    }
+
     public function store(Request $request): UploadImage
     {
         $tempFiles = [];
@@ -208,8 +224,11 @@ class UploadImageService
             return $carry;
         }, 0);
 
+        $expiredDraftCount = $this->cleanupExpiredDrafts($this->user->id);
+
         return [
             'uploadDraft' => $this->countDrafts($this->user->id),
+            'expiredDraftCount' => $expiredDraftCount,
             'allImages' => $allImages,
             'totalImageCount' => $totalImageCount,
             'dataQr' => $dataQr,

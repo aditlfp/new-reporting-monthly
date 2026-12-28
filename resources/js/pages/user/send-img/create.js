@@ -4,10 +4,15 @@ import { createDraftManager } from './modules/draft-manager';
 import { createChunkUploadManager } from './modules/chunk-upload';
 import { initFormSubmit } from './modules/form-submit';
 import { initOfflineSync } from './modules/offline-sync';
+import { notify } from './modules/dom-helpers';
 
 function initSendImgCreatePage() {
   const config = window.SendImgConfig;
   if (!config) return;
+
+  if (Number(config.initialData.expiredDraftCount || 0) > 0) {
+    notify(`${config.initialData.expiredDraftCount} draft yang berusia lebih dari 30 hari telah dihapus.`, 'warning');
+  }
 
   const reportForm = $('#reportForm');
   const reportStatus = $('#reportStatus');

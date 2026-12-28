@@ -34,6 +34,7 @@
                 initialData: {
                     totalImageCount: @json($totalImageCount),
                     uploadDraft: @json($uploadDraft),
+                    expiredDraftCount: @json($expiredDraftCount ?? 0),
                 },
             };
         </script>
