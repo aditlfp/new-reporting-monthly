@@ -522,7 +522,6 @@
 
                 const ASSET_URL = "{{ asset('storage') }}";
                 const CSRF_TOKEN = $('meta[name="csrf-token"]').attr('content');
-                const PLACEHOLDER_IMAGE = 'https://placehold.co/600x400?text=Image+Not+Found';
                 const THUMB_PLACEHOLDER =
                     'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%2280%22 height%3D%2280%22 viewBox%3D%220 0 80 80%22%3E%3Crect width%3D%2280%22 height%3D%2280%22 rx%3D%228%22 fill%3D%22%23f1f5f9%22%2F%3E%3Cpath d%3D%22M23 52l11-13 8 9 6-7 9 11H23z%22 fill%3D%22%23cbd5e1%22%2F%3E%3Ccircle cx%3D%2254%22 cy%3D%2226%22 r%3D%226%22 fill%3D%22%23cbd5e1%22%2F%3E%3C%2Fsvg%3E';
                 let tableImageObserver = null;
@@ -775,7 +774,7 @@
                 // Helper function to render image cell
                 function renderImageCell(imagePath, label, navigationImages = [], navigationLabels = []) {
                     if (!imagePath) {
-                        return `<img src="https://placehold.co/160x160?text=Kosong"
+                        return `<img src="${THUMB_PLACEHOLDER}"
                              class="object-cover w-20 h-20 opacity-50 md:h-24 md:w-24"
                              width="96"
                              height="96"
@@ -785,6 +784,7 @@
                     }
 
                     const fullUrl = window.location.origin + '/storage/' + imagePath;
+                    const thumbnailUrl = window.location.origin + '/storage/' + imagePath.replace(/\/[^/]+$/, '/thumbs/' + imagePath.split('/').pop().replace(/\.[^.]+$/, '.webp'));
                     const imageIndexes = navigationImages
                         .map((path, index) => path ? index : null)
                         .filter(index => index !== null);
@@ -792,14 +792,15 @@
                         .map(index => window.location.origin + '/storage/' + navigationImages[index]);
                     const previewLabels = imageIndexes.map(index => navigationLabels[index] || 'Foto');
                     return `<img src="${THUMB_PLACEHOLDER}"
-                             data-src="${fullUrl}"
+                             data-src="${thumbnailUrl}"
+                             data-original-src="${fullUrl}"
                              class="object-cover w-20 h-20 transition-opacity cursor-pointer md:h-24 md:min-w-24 hover:opacity-80"
                              width="96"
                              height="96"
                              loading="lazy"
                              decoding="async"
                              fetchpriority="low"
-                             onerror="this.onerror=null; this.src='${PLACEHOLDER_IMAGE}';"
+                             onerror="if (this.dataset.originalSrc && this.src !== this.dataset.originalSrc) { this.src = this.dataset.originalSrc; } else { this.onerror=null; this.src='${THUMB_PLACEHOLDER}'; }"
                              onclick='showImagePreview(${JSON.stringify(fullUrl)}, ${JSON.stringify(previewImages)}, ${JSON.stringify(previewLabels)})'
                              alt="${label}" />`;
                 }
@@ -1484,10 +1485,11 @@
                     const container = $(`#current-${field}`);
                     if (imagePath) {
                         const fullUrl = window.location.origin + '/storage/' + imagePath;
+                        const thumbnailUrl = window.location.origin + '/storage/' + imagePath.replace(/\/[^/]+$/, '/thumbs/' + imagePath.split('/').pop().replace(/\.[^.]+$/, '.webp'));
                         container.html(
                             `<div class="space-y-2">
                                 <button type="button" class="block w-full overflow-hidden bg-white border rounded-md border-base-300" onclick="showImagePreview('${fullUrl}')">
-                                    <img src="${fullUrl}" class="object-cover w-full transition-opacity h-28 hover:opacity-80" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMAGE}';" />
+                                    <img src="${thumbnailUrl}" data-original-src="${fullUrl}" class="object-cover w-full transition-opacity h-28 hover:opacity-80" loading="lazy" decoding="async" onerror="if (this.dataset.originalSrc && this.src !== this.dataset.originalSrc) { this.src = this.dataset.originalSrc; } else { this.onerror=null; this.src='${THUMB_PLACEHOLDER}'; }" />
                                 </button>
                                 <span class="block text-[11px] md:text-xs text-base-content/70">Gambar saat ini</span>
                             </div>`
@@ -1683,7 +1685,7 @@
                         .off('error')
                         .on('error', function() {
                             this.onerror = null;
-                            this.src = PLACEHOLDER_IMAGE;
+                            this.src = THUMB_PLACEHOLDER;
                         })
                         .attr('src', imagePreviewState.images[imagePreviewState.currentIndex]);
                     updatePreviewImageTransform();

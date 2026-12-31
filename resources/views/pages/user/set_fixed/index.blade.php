@@ -510,9 +510,14 @@
                     }
                 };
 
-                const resolveImageSrc = (path) => {
+                const resolveImageSrc = (path, thumbnail = false) => {
                     if (!path) return placeholderImageUrl;
                     if (/^https?:\/\//i.test(path)) return path;
+                    if (thumbnail) {
+                        const parts = path.split('/');
+                        const filename = parts.pop().replace(/\.[^.]+$/, '.webp');
+                        return `${baseStorageUrl}/${parts.concat('thumbs', filename).join('/')}`;
+                    }
                     return `${baseStorageUrl}/${path}`;
                 };
 
@@ -915,12 +920,13 @@
                         <div class="overflow-hidden transition-all duration-300 border bg-white rounded-2xl shadow-sm hover:-translate-y-0.5 hover:shadow-xl border-slate-200 image-card" data-image-id="${image.id}">
                             <div class="relative overflow-hidden bg-slate-200" style="padding-top: 100%;">
                                 <img 
-                                    data-src="${resolveImageSrc(primaryImage)}" 
+                                    data-src="${resolveImageSrc(primaryImage, true)}"
+                                    data-original-src="${resolveImageSrc(primaryImage)}"
                                     alt="Image ${index + 1}"
                                     class="absolute inset-0 object-cover w-full h-full transition-transform duration-500 lazy-load hover:scale-105"
                                     style="opacity: 0; transition: opacity 0.3s;"
                                     onload="this.style.opacity=1"
-                                    onerror="this.onerror=null; this.src='${placeholderImageUrl}'"
+                                    onerror="if (this.dataset.originalSrc && this.src !== this.dataset.originalSrc) { this.src = this.dataset.originalSrc; } else { this.onerror=null; this.src='${placeholderImageUrl}' }"
                                 >
                                 <div class="absolute inset-x-0 top-0 flex items-start justify-between p-2">
                                     <div class="px-2 py-1 text-[11px] font-semibold text-white rounded-full bg-slate-900/70 backdrop-blur-sm">

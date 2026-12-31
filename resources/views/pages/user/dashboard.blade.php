@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="flex flex-col h-screen bg-white">
+    <div class="flex flex-col h-screen bg-white" data-page="dashboard">
         <!-- Top Navbar -->
         <x-user-navbar />
 
@@ -49,8 +49,9 @@
 
     @push('scripts')
         <script>
-            $(document).ready(function() {
+            $(document).ready(async function() {
                 const chartData = @json($chart);
+                await window.ChartReady;
                 const monthlyChartEl = document.getElementById('monthlyChart');
 
                 window.addEventListener('online', () => {
@@ -90,8 +91,8 @@
                     }
                 }
 
-                if (monthlyChartEl) {
-                    new Chart(monthlyChartEl, {
+                if (monthlyChartEl && window.Chart) {
+                    new window.Chart(monthlyChartEl, {
                         type: 'line',
                         data: {
                             labels: chartData.months,

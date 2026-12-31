@@ -190,7 +190,10 @@
                                                     <div
                                                         class="w-8 h-8 rounded-full md:w-10 md:h-10 bg-neutral text-neutral-content">
                                                         <img
-                                                            src={{ 'https://absensi-sac.sac-po.com/storage/images/' . $upload->user->image }}>
+                                                            src="{{ 'https://absensi-sac.sac-po.com/storage/images/' . $upload->user->image }}"
+                                                            alt="{{ $upload->user->nama_lengkap }}"
+                                                            width="40" height="40"
+                                                            loading="lazy" decoding="async">
                                                     </div>
                                                 </div>
                                                 <div class="min-w-0">

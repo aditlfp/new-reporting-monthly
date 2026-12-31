@@ -86,7 +86,7 @@
                 </div>
                 
                 <div class="bg-white rounded-lg shadow-2xl overflow-hidden max-h-[90vh]">
-                    <img id="modalImage" src="" alt="Preview" class="max-w-full max-h-[80vh] w-auto h-auto object-contain block mx-auto">
+                    <img id="modalImage" src="" alt="Preview" class="max-w-full max-h-[80vh] w-auto h-auto object-contain block mx-auto" decoding="async">
                 </div>
                 
                 <div class="absolute bottom-0 right-0 z-10 p-2 md:-bottom-11">
@@ -111,6 +111,12 @@
             .replace('/0/', `/${userId}/`)
             .replace('/0/', `/${month}/`)
             .replace('/0', `/${year}`);
+        function thumbnailUrl(path) {
+            const parts = path.split('/');
+            const filename = parts.pop().replace(/\.[^.]+$/, '.webp');
+            return `/storage/${parts.concat('thumbs', filename).join('/')}`;
+        }
+
         function createUploadCard(client, upload, index, nama, userName) {
             const statusBadge = upload.status == 1 
                 ? '<span class="flex items-center gap-1 px-2 py-1 text-xs text-white bg-green-500 rounded-full"><i class="ri-checkbox-circle-line"></i><span class="hidden sm:inline">Completed</span></span>'
@@ -120,7 +126,7 @@
 
             const beforeImage = upload.img_before && upload.img_before !== 'none'
                 ? `<div class="relative overflow-hidden border border-gray-300 rounded-lg group aspect-square">
-                    <img src="/storage/${upload.img_before}" alt="Before" class="object-cover w-full h-full">
+                    <img src="${thumbnailUrl(upload.img_before)}" data-original-src="/storage/${upload.img_before}" alt="Before" class="object-cover w-full h-full" loading="lazy" decoding="async" width="320" height="180" onerror="if (this.dataset.originalSrc && this.src !== this.dataset.originalSrc) { this.src = this.dataset.originalSrc; } else { this.onerror=null; }">
                     <button type="button" onclick="openImageModal('/storage/${upload.img_before}', 'Before - ID #${upload.upload_image_id}')" class="absolute inset-0 flex items-center justify-center transition-all bg-black/0 group-hover:bg-black/50">
                         <i class="text-xl text-white opacity-0 ri-eye-line group-hover:opacity-100"></i>
                     </button>
@@ -129,7 +135,7 @@
 
             const processImage = upload.img_proccess && upload.img_proccess !== 'none'
                 ? `<div class="relative overflow-hidden border border-gray-300 rounded-lg group aspect-square">
-                    <img src="/storage/${upload.img_proccess}" alt="Process" class="object-cover w-full h-full">
+                    <img src="${thumbnailUrl(upload.img_proccess)}" data-original-src="/storage/${upload.img_proccess}" alt="Process" class="object-cover w-full h-full" loading="lazy" decoding="async" width="320" height="180" onerror="if (this.dataset.originalSrc && this.src !== this.dataset.originalSrc) { this.src = this.dataset.originalSrc; } else { this.onerror=null; }">
                     <button type="button" onclick="openImageModal('/storage/${upload.img_proccess}', 'Process - ID #${upload.upload_image_id}')" class="absolute inset-0 flex items-center justify-center transition-all bg-black/0 group-hover:bg-black/50">
                         <i class="text-xl text-white opacity-0 ri-eye-line group-hover:opacity-100"></i>
                     </button>
@@ -138,7 +144,7 @@
 
             const finalImage = upload.img_final && upload.img_final !== 'none'
                 ? `<div class="relative overflow-hidden border border-gray-300 rounded-lg group aspect-square">
-                    <img src="/storage/${upload.img_final}" alt="Final" class="object-cover w-full h-full">
+                    <img src="${thumbnailUrl(upload.img_final)}" data-original-src="/storage/${upload.img_final}" alt="Final" class="object-cover w-full h-full" loading="lazy" decoding="async" width="320" height="180" onerror="if (this.dataset.originalSrc && this.src !== this.dataset.originalSrc) { this.src = this.dataset.originalSrc; } else { this.onerror=null; }">
                     <button type="button" onclick="openImageModal('/storage/${upload.img_final}', 'Final - ID #${upload.upload_image_id}')" class="absolute inset-0 flex items-center justify-center transition-all bg-black/0 group-hover:bg-black/50">
                         <i class="text-xl text-white opacity-0 ri-eye-line group-hover:opacity-100"></i>
                     </button>

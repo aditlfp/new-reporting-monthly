@@ -32,13 +32,13 @@
                                 <div class="mt-4 expanded-content">
                                     <div class="grid grid-cols-3 gap-2 mb-3">
                                         <div class="overflow-hidden rounded-lg aspect-square bg-slate-100">
-                                            <img data-src="{{ URL::asset('/storage/' . $imgData->img_before) }}" alt="Before" class="object-cover w-full h-full lazy-load">
+                                            <img data-src="{{ $imgData->img_before ? URL::asset('/storage/' . dirname($imgData->img_before) . '/thumbs/' . pathinfo($imgData->img_before, PATHINFO_FILENAME) . '.webp') : '' }}" data-original-src="{{ $imgData->img_before ? URL::asset('/storage/' . $imgData->img_before) : '' }}" alt="Before" class="object-cover w-full h-full lazy-load">
                                         </div>
                                         <div class="overflow-hidden rounded-lg aspect-square bg-slate-100">
-                                            <img data-src="{{ $imgData->img_proccess ? URL::asset('/storage/' . $imgData->img_proccess) : 'https://placehold.co/400x400?text=Kosong' }}" alt="Process" class="object-cover w-full h-full lazy-load">
+                                            <img data-src="{{ $imgData->img_proccess ? URL::asset('/storage/' . dirname($imgData->img_proccess) . '/thumbs/' . pathinfo($imgData->img_proccess, PATHINFO_FILENAME) . '.webp') : '' }}" data-original-src="{{ $imgData->img_proccess ? URL::asset('/storage/' . $imgData->img_proccess) : '' }}" alt="Process" class="object-cover w-full h-full lazy-load">
                                         </div>
                                         <div class="overflow-hidden rounded-lg aspect-square bg-slate-100">
-                                            <img data-src="{{ URL::asset('/storage/' . $imgData->img_final) }}" alt="Final" class="object-cover w-full h-full lazy-load">
+                                            <img data-src="{{ $imgData->img_final ? URL::asset('/storage/' . dirname($imgData->img_final) . '/thumbs/' . pathinfo($imgData->img_final, PATHINFO_FILENAME) . '.webp') : '' }}" data-original-src="{{ $imgData->img_final ? URL::asset('/storage/' . $imgData->img_final) : '' }}" alt="Final" class="object-cover w-full h-full lazy-load">
                                         </div>
                                     </div>
 

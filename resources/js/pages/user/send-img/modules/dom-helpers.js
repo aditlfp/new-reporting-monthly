@@ -75,6 +75,15 @@ export function getCsrfToken() {
   return $('meta[name="csrf-token"]').attr('content');
 }
 
+const THUMB_PLACEHOLDER = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"%3E%3Crect width="400" height="400" fill="%23f1f5f9"/%3E%3Cpath d="M120 290l70-80 55 60 35-40 70 60H120z" fill="%2394a3b8"/%3E%3Ccircle cx="275" cy="145" r="28" fill="%2394a3b8"/%3E%3C/svg%3E';
+
+function thumbnailUrl(path) {
+  if (!path) return THUMB_PLACEHOLDER;
+  const parts = path.split('/');
+  const filename = parts.pop().replace(/\.[^.]+$/, '.webp');
+  return `${window.location.origin}/storage/${parts.concat('thumbs', filename).join('/')}`;
+}
+
 export function createImageCard(imgData) {
   const createdDate = new Date(imgData.created_at);
   const monthYear = createdDate.toLocaleDateString('id-ID', {
@@ -87,10 +96,9 @@ export function createImageCard(imgData) {
     year: 'numeric',
   });
 
-  const baseUrl = `${window.location.origin}/storage/`;
-  const imgBefore = imgData.img_before ? baseUrl + imgData.img_before : 'https://placehold.co/400x400?text=Kosong';
-  const imgProcess = imgData.img_proccess ? baseUrl + imgData.img_proccess : 'https://placehold.co/400x400?text=Kosong';
-  const imgFinal = imgData.img_final ? baseUrl + imgData.img_final : 'https://placehold.co/400x400?text=Kosong';
+  const imgBefore = thumbnailUrl(imgData.img_before);
+  const imgProcess = thumbnailUrl(imgData.img_proccess);
+  const imgFinal = thumbnailUrl(imgData.img_final);
 
   return `
     <div class="overflow-hidden transition-shadow bg-white border rounded-lg shadow-sm border-slate-100 hover:shadow-md">
@@ -102,9 +110,9 @@ export function createImageCard(imgData) {
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2 mb-3">
-          <div class="overflow-hidden rounded-lg aspect-square bg-slate-100"><img data-src="${imgBefore}" alt="Before" class="object-cover w-full h-full lazy-load"></div>
-          <div class="overflow-hidden rounded-lg aspect-square bg-slate-100"><img data-src="${imgProcess}" alt="Process" class="object-cover w-full h-full lazy-load"></div>
-          <div class="overflow-hidden rounded-lg aspect-square bg-slate-100"><img data-src="${imgFinal}" alt="Final" class="object-cover w-full h-full lazy-load"></div>
+          <div class="overflow-hidden rounded-lg aspect-square bg-slate-100"><img data-src="${imgBefore}" data-original-src="${imgData.img_before ? `${window.location.origin}/storage/${imgData.img_before}` : ''}" alt="Before" class="object-cover w-full h-full lazy-load"></div>
+          <div class="overflow-hidden rounded-lg aspect-square bg-slate-100"><img data-src="${imgProcess}" data-original-src="${imgData.img_proccess ? `${window.location.origin}/storage/${imgData.img_proccess}` : ''}" alt="Process" class="object-cover w-full h-full lazy-load"></div>
+          <div class="overflow-hidden rounded-lg aspect-square bg-slate-100"><img data-src="${imgFinal}" data-original-src="${imgData.img_final ? `${window.location.origin}/storage/${imgData.img_final}` : ''}" alt="Final" class="object-cover w-full h-full lazy-load"></div>
         </div>
         <div class="mb-3"><p class="text-sm text-slate-700">${imgData.note}</p></div>
       </div>

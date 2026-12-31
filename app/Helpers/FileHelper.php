@@ -115,6 +115,7 @@ class FileHelper
                 throw new RuntimeException('File upload final tidak ditemukan setelah proses simpan.');
             }
 
+            self::generateThumbnail($finalPath);
             self::deletePublicFileIfExists($oldFile, [$finalPath]);
 
             return $finalPath;
@@ -273,6 +274,7 @@ class FileHelper
             throw new RuntimeException('File final tidak valid setelah proses upload.');
         }
 
+        self::generateThumbnail($finalPath);
         self::deleteTempUploadByUploadId((int) $payload['user_id'], (string) $payload['upload_id']);
         self::deletePublicFileIfExists($oldFile, [$finalPath]);
 
@@ -378,6 +380,39 @@ class FileHelper
         throw new RuntimeException('Path cleanup temporary upload tidak valid.');
     }
 
+    public static function thumbnailPath(string $path): string
+    {
+        $directory = dirname($path);
+        $filename = pathinfo($path, PATHINFO_FILENAME) . '.webp';
+
+        return ($directory === '.' ? '' : $directory . '/') . 'thumbs/' . $filename;
+    }
+
+    protected static function generateThumbnail(string $path): void
+    {
+        $fullPath = storage_path('app/public/' . ltrim($path, '/'));
+        if (!is_file($fullPath) || @getimagesize($fullPath) === false) {
+            return;
+        }
+
+        try {
+            $thumbnailPath = self::thumbnailPath($path);
+            $thumbnailFullPath = storage_path('app/public/' . $thumbnailPath);
+            File::ensureDirectoryExists(dirname($thumbnailFullPath));
+
+            self::imageManager()
+                ->read($fullPath)
+                ->scaleDown(width: 480)
+                ->encode(new WebpEncoder(quality: 70))
+                ->save($thumbnailFullPath);
+        } catch (\Throwable $e) {
+            Log::warning('Thumbnail generation failed', [
+                'file' => $path,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
     protected static function deletePublicFileIfExists(?string $path, array $skipPaths = []): void
     {
         if (empty($path) || $path === 'none') {
@@ -394,9 +429,8 @@ class FileHelper
             return;
         }
 
-        if (Storage::disk('public')->exists($normalized)) {
-            Storage::disk('public')->delete($normalized);
-        }
+        $thumbnail = self::thumbnailPath($normalized);
+        Storage::disk('public')->delete([$normalized, $thumbnail]);
     }
 
     protected static function resolveTempUploadPath(array $payload): ?string
@@ -770,6 +804,7 @@ class FileHelper
             throw new RuntimeException('File final tidak valid setelah proses upload.');
         }
 
+        self::generateThumbnail($targetRelativePath);
         self::deleteTempUploadByUploadId((int) $payload['user_id'], (string) $payload['upload_id']);
         self::deletePublicFileIfExists($oldFile, [$targetRelativePath]);
 
@@ -813,7 +848,7 @@ class FileHelper
         try {
             // Check if file exists in storage
             if (Storage::disk('public')->exists($path)) {
-                return Storage::disk('public')->delete($path);
+                return Storage::disk('public')->delete([$path, self::thumbnailPath($path)]);
             }
 
             // If not in storage, check if it's a direct path

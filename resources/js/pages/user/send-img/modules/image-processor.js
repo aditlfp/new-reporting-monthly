@@ -7,23 +7,30 @@ export function blobToFile(blob, fileName) {
 
 export function isImageFromCamera(file) {
   return new Promise((resolve) => {
-    const reader = new FileReader();
+    const imageUrl = URL.createObjectURL(file);
+    const img = new Image();
 
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        EXIF.getData(img, function onExifRead() {
-          const dateTimeOriginal = EXIF.getTag(this, 'DateTimeOriginal');
-          const make = EXIF.getTag(this, 'Make');
-          const model = EXIF.getTag(this, 'Model');
-          const software = EXIF.getTag(this, 'Software');
-          resolve(Boolean(dateTimeOriginal || make || model || software));
-        });
-      };
-      img.src = e.target.result;
+    img.onload = () => {
+      if (!window.EXIF) {
+        URL.revokeObjectURL(imageUrl);
+        resolve(false);
+        return;
+      }
+
+      window.EXIF.getData(img, function onExifRead() {
+        const dateTimeOriginal = window.EXIF.getTag(this, 'DateTimeOriginal');
+        const make = window.EXIF.getTag(this, 'Make');
+        const model = window.EXIF.getTag(this, 'Model');
+        const software = window.EXIF.getTag(this, 'Software');
+        URL.revokeObjectURL(imageUrl);
+        resolve(Boolean(dateTimeOriginal || make || model || software));
+      });
     };
-
-    reader.readAsDataURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(imageUrl);
+      resolve(false);
+    };
+    img.src = imageUrl;
   });
 }
 
@@ -85,42 +92,60 @@ function drawTimestampOverlay(canvas, ctx, locationString, userName, userJob) {
   ctx.globalAlpha = 1;
 }
 
+let cachedLocation = null;
+let locationPromise = null;
+
+function getLocationString() {
+  if (cachedLocation) return Promise.resolve(cachedLocation);
+  if (locationPromise) return locationPromise;
+
+  locationPromise = new Promise((resolve) => {
+    const fallback = 'Lokasi tidak tersedia';
+    if (!navigator.geolocation) {
+      cachedLocation = fallback;
+      resolve(cachedLocation);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.latitude}&lon=${coords.longitude}`
+        );
+        const data = await response.json();
+        const city = data?.address?.city || data?.address?.town || data?.address?.village || '';
+        const state = data?.address?.state || '';
+        cachedLocation = city ? (state ? `${city}, ${state}` : city) : (state || 'Lokasi tidak diketahui');
+      } catch {
+        cachedLocation = fallback;
+      }
+      resolve(cachedLocation);
+    }, () => {
+      cachedLocation = fallback;
+      resolve(cachedLocation);
+    }, { timeout: 5000, maximumAge: 300000 });
+  });
+
+  return locationPromise;
+}
+
 export function addTimestampToImage(imageSrc, userName, userJob) {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
 
-    img.onload = () => {
+    img.onload = async () => {
+      const maxSize = 2048;
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
-      canvas.width = img.width;
-      canvas.height = img.height;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      const finalize = (locationString) => {
-        drawTimestampOverlay(canvas, ctx, locationString, userName, userJob);
-        canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.92);
-      };
-
-      if (!navigator.geolocation) {
-        finalize('Lokasi tidak tersedia');
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`)
-            .then((r) => r.json())
-            .then((d) => {
-              const city = d?.address?.city || d?.address?.town || d?.address?.village || '';
-              const state = d?.address?.state || '';
-              const locationString = city ? (state ? `${city}, ${state}` : city) : (state || 'Lokasi tidak diketahui');
-              finalize(locationString);
-            })
-            .catch(() => finalize('Lokasi tidak tersedia'));
-        },
-        () => finalize('Lokasi tidak tersedia')
-      );
+      const locationString = await getLocationString();
+      drawTimestampOverlay(canvas, ctx, locationString, userName, userJob);
+      canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.92);
     };
 
     img.src = imageSrc;
@@ -134,12 +159,8 @@ export async function normalizeImageFile(file, userName, userJob) {
     return file;
   }
 
-  const dataUrl = await new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (event) => resolve(event.target.result);
-    reader.readAsDataURL(file);
-  });
-
-  const blob = await addTimestampToImage(dataUrl, userName, userJob);
+  const imageUrl = URL.createObjectURL(file);
+  const blob = await addTimestampToImage(imageUrl, userName, userJob);
+  URL.revokeObjectURL(imageUrl);
   return blobToFile(blob, file.name);
 }
