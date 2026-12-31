@@ -1,8 +1,8 @@
-import { debounce, notify } from './dom-helpers';
+import { notify } from './dom-helpers';
 import { normalizeImageFile } from './image-processor';
 
 export function createChunkUploadManager(config, stateRef) {
-  const CHUNK_SIZE = 1024 * 512;
+  const CHUNK_SIZE = 1024 * 1024 * 2;
   const imageSlotConfig = {
     1: { inputId: 'image1', field: 'img_before', previewId: 'preview1', uploadStateId: 'uploadState1', existingInputId: 'existing_img_before', tempInputId: 'temp_img_before' },
     2: { inputId: 'image2', field: 'img_proccess', previewId: 'preview2', uploadStateId: 'uploadState2', existingInputId: 'existing_img_proccess', tempInputId: 'temp_img_proccess' },
@@ -209,13 +209,10 @@ export function createChunkUploadManager(config, stateRef) {
   }
 
   function bindInputs() {
-    const debounced = debounce((e) => {
+    [1, 2, 3].forEach((slot) => $(`#image${slot}`).on('change', (e) => {
       const file = e.target.files?.[0];
-      if (!file) return;
-      processAndUploadImage(e.target.id, file);
-    }, 250);
-
-    [1, 2, 3].forEach((slot) => $(`#image${slot}`).on('change', debounced));
+      if (file) processAndUploadImage(e.target.id, file);
+    }));
   }
 
   function appendImageReferences(formData) {

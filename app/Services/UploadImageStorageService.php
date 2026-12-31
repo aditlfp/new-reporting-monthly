@@ -93,7 +93,7 @@ class UploadImageStorageService
             $path = $uploadImage->{$field} ?? null;
 
             if (!empty($path) && $path !== 'none') {
-                Storage::disk('public')->delete($path);
+                Storage::disk('public')->delete([$path, FileHelper::thumbnailPath($path)]);
             }
         }
     }

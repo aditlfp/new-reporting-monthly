@@ -33,7 +33,6 @@
     <script src="/js/jquery3.7.1-min.js"></script>
 
     <script src="/js/Notify.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.js"></script>
 
     {{-- Stack To Push Styles --}}
     <style>
@@ -172,12 +171,18 @@
                     return;
                 }
 
-                setTimeout(function() {
+                const hideSplash = function() {
                     splash.classList.add('opacity-0');
                     setTimeout(function() {
                         splash.remove();
                     }, 300);
-                }, 1200);
+                };
+
+                if (document.readyState === 'complete') {
+                    hideSplash();
+                } else {
+                    window.addEventListener('load', hideSplash, { once: true });
+                }
             });
         </script>
     @endif

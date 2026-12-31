@@ -22,6 +22,9 @@ export function initHistoryModal() {
     card.querySelectorAll('.lazy-load').forEach((img) => {
       if (img.dataset.src) {
         img.src = img.dataset.src;
+        img.addEventListener('error', () => {
+          if (img.dataset.originalSrc && img.src !== img.dataset.originalSrc) img.src = img.dataset.originalSrc;
+        }, { once: true });
         img.removeAttribute('data-src');
       }
     });
